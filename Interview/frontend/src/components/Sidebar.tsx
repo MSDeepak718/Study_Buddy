@@ -1,10 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import { Gauge, ChartBar, GraduationCap, SignOut, Brain } from '@phosphor-icons/react';
+import { Gauge, ChartBar, SignOut, Brain } from '@phosphor-icons/react';
 
 export default function Sidebar() {
-  const { user, isAdmin, logout } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -12,14 +12,10 @@ export default function Sidebar() {
     navigate('/login');
   };
 
-  const navItems = isAdmin
-    ? [
-        { path: '/', label: 'Admin Dashboard', icon: Gauge, end: true },
-        { path: '/sessions', label: 'All Candidate Sessions', icon: ChartBar, end: false },
-      ]
-    : [
-        { path: '/sessions', label: 'My Interview Sessions', icon: GraduationCap, end: false },
-      ];
+  const navItems = [
+    { path: '/', label: 'Dashboard', icon: Gauge, end: true },
+    { path: '/sessions', label: 'Interview Sessions', icon: ChartBar, end: false },
+  ];
 
   return (
     <motion.aside
@@ -39,18 +35,6 @@ export default function Sidebar() {
             <h1 className="text-lg font-bold" style={{ color: 'var(--color-text-primary)' }}>
               Study Buddy AI
             </h1>
-            {user && (
-              <span
-                className="inline-block text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full"
-                style={{
-                  background: isAdmin ? 'rgba(129, 255, 107, 0.15)' : 'rgba(77, 166, 255, 0.15)',
-                  color: isAdmin ? 'var(--color-success)' : 'var(--color-accent)',
-                  border: `1px solid ${isAdmin ? 'rgba(129, 255, 107, 0.3)' : 'rgba(77, 166, 255, 0.3)'}`,
-                }}
-              >
-                {user.role} Role
-              </span>
-            )}
           </div>
         </div>
 

@@ -11,7 +11,7 @@ from app.schemas.document import DocumentUploadResponse, DocumentListResponse, D
 from app.services.document_service import document_service
 from app.utils.parsing import get_supported_extensions
 
-from app.utils.deps import require_admin
+from app.utils.deps import get_current_user
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/documents", tags=["Documents"])
@@ -22,9 +22,9 @@ settings = get_settings()
 async def upload_document(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    current_user: User = Depends(get_current_user),
 ):
-    """Upload and process a document (PDF, DOCX, or TXT). Protected: Admin only."""
+    """Upload and process a document (PDF, DOCX, or TXT)."""
     ext = Path(file.filename or "").suffix.lower()
     if ext not in get_supported_extensions():
         raise HTTPException(400, f"Unsupported file type: {ext}")
@@ -35,7 +35,7 @@ async def upload_document(
 
     file_path, content_hash = document_service.save_uploaded_file(content, file.filename or "document")
 
-    doc = UploadedDocument(uploaded_by=admin.id, filename=file.filename or "document", file_path=file_path, content_hash=content_hash, status=DocumentStatus.PROCESSING)
+    doc = UploadedDocument(uploaded_by=current_user.id, filename=file.filename or "document", file_path=file_path, content_hash=content_hash, status=DocumentStatus.PROCESSING)
     db.add(doc)
     db.commit()
     db.refresh(doc)
@@ -59,8 +59,8 @@ def list_documents(db: Session = Depends(get_db)):
 
 
 @router.delete("/{document_id}")
-def delete_document(document_id: str, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    """Delete a document and its vector embeddings. Protected: Admin only."""
+def delete_document(document_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Delete a document and its vector embeddings."""
     if document_service.delete_document(db, document_id):
         return {"message": "Document deleted"}
     raise HTTPException(404, "Document not found")

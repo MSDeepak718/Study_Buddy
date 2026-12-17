@@ -68,42 +68,7 @@ export default function TestInvitePage() {
     );
   }
 
-  // Admin Access Restriction Screen
-  if (user && user.role === 'admin') {
-    return (
-      <div className="max-w-lg mx-auto my-20 p-8 glass rounded-3xl text-center space-y-5 border border-amber-500/30">
-        <div className="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto shadow-lg">
-          <LockKey size={36} weight="bold" />
-        </div>
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Admin Restriction</span>
-          <h2 className="text-2xl font-bold text-[var(--color-text-primary)] mt-1">Student Account Required</h2>
-        </div>
-        <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
-          Assessment invite links are designed for <strong>student candidates</strong> to take tests. As an Admin, you can create and share test links from the Admin Dashboard, but you cannot attend them under an Admin account.
-        </p>
-        <div className="flex flex-col gap-3 pt-2">
-          <button
-            onClick={() => navigate('/')}
-            className="w-full py-3.5 rounded-xl text-sm font-bold bg-[var(--color-primary)] text-white cursor-pointer hover:opacity-90 transition-all shadow-md"
-          >
-            Go to Admin Dashboard
-          </button>
-          <button
-            onClick={() => {
-              logout();
-              navigate('/login', { state: { from: location.pathname } });
-            }}
-            className="w-full py-3.5 rounded-xl text-sm font-bold bg-[var(--color-bg-input)] border border-[var(--color-border)] text-[var(--color-text-primary)] cursor-pointer hover:bg-[var(--color-bg-elevated)] transition-all"
-          >
-            Log Out & Switch to Student Account
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // Student Authentication Required Screen
+  // Authentication Required Screen
   if (!user) {
     return (
       <div className="max-w-lg mx-auto my-20 p-8 glass rounded-3xl text-center space-y-5 border border-[var(--color-border)]">

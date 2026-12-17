@@ -38,8 +38,8 @@ export const loginUser = async (email: string, password: string): Promise<AuthRe
   return data;
 };
 
-export const registerUser = async (name: string, email: string, password: string, role: 'admin' | 'student'): Promise<AuthResponse> => {
-  const { data } = await api.post('/auth/register', { name, email, password, role });
+export const registerUser = async (name: string, email: string, password: string): Promise<AuthResponse> => {
+  const { data } = await api.post('/auth/register', { name, email, password });
   return data;
 };
 

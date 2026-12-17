@@ -13,7 +13,7 @@ from app.services.interview_service import interview_service
 from app.services.evaluation_service import evaluation_service
 
 from app.models.interview import SessionStatus
-from app.utils.deps import require_admin, get_current_user_optional, get_current_user
+from app.utils.deps import get_current_user_optional, get_current_user
 
 router = APIRouter(prefix="/interviews", tags=["Interviews"])
 
@@ -22,10 +22,10 @@ router = APIRouter(prefix="/interviews", tags=["Interviews"])
 def create_configuration(
     config: InterviewConfigRequest,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    current_user: User = Depends(get_current_user),
 ):
-    """Create a new interview configuration. Protected: Admin only."""
-    result = interview_service.create_configuration(db, admin.id, config.model_dump())
+    """Create a new interview configuration."""
+    result = interview_service.create_configuration(db, current_user.id, config.model_dump())
     return InterviewConfigResponse(
         id=result.id, title=result.title, topics=result.topics or [],
         difficulty=result.difficulty.value, duration_minutes=result.duration_minutes,
@@ -107,9 +107,9 @@ def start_interview_by_invite(
 def delete_configuration(
     config_id: str,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    current_user: User = Depends(get_current_user),
 ):
-    """Delete an interview configuration. Protected: Admin only."""
+    """Delete an interview configuration."""
     success = interview_service.delete_configuration(db, config_id)
     if not success:
         raise HTTPException(404, "Configuration not found")
@@ -121,9 +121,9 @@ def update_configuration(
     config_id: str,
     config: InterviewConfigRequest,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    current_user: User = Depends(get_current_user),
 ):
-    """Update an interview configuration. Protected: Admin only."""
+    """Update an interview configuration."""
     try:
         updated = interview_service.update_configuration(db, config_id, config.model_dump())
         return InterviewConfigResponse(

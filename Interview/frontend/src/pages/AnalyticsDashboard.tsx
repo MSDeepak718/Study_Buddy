@@ -12,7 +12,6 @@ import { ArrowLeft } from '@phosphor-icons/react';
 export default function AnalyticsDashboard() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
-  const { isAdmin } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -43,12 +42,12 @@ export default function AnalyticsDashboard() {
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex items-center justify-between">
         <div>
           <button
-            onClick={() => navigate(isAdmin ? '/' : '/sessions')}
+            onClick={() => navigate('/sessions')}
             className="text-xs font-semibold mb-2 flex items-center gap-1.5 hover:opacity-80 transition-all cursor-pointer"
             style={{ color: 'var(--color-accent)' }}
           >
             <ArrowLeft size={16} weight="bold" />
-            {isAdmin ? 'Back to Admin Dashboard' : 'Back to My Sessions'}
+            Back to My Sessions
           </button>
           <h1 className="text-3xl font-bold mb-1" style={{ background: 'var(--gradient-primary)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
             Interview Assessment Report

@@ -41,7 +41,7 @@ export default function LoginPage() {
     try {
       let res;
       if (isRegister) {
-        res = await registerUser(name, email, password, 'student');
+        res = await registerUser(name, email, password);
       } else {
         res = await loginUser(email, password);
       }

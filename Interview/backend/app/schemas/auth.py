@@ -1,13 +1,11 @@
 from datetime import datetime
-from pydantic import BaseModel, EmailStr
-from app.models.user import UserRole
+from pydantic import BaseModel
 
 
 class RegisterRequest(BaseModel):
     name: str
     email: str
     password: str
-    role: UserRole = UserRole.STUDENT
 
 
 class LoginRequest(BaseModel):

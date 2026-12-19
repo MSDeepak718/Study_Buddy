@@ -14,7 +14,6 @@ import {
 export default function DSATestWorkspacePage() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
-  const { isAdmin } = useAuth();
 
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [problem, setProblem] = useState<DSAProblem | null>(null);

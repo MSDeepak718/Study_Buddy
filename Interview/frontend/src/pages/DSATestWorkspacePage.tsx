@@ -8,7 +8,7 @@ import Editor from '@monaco-editor/react';
 import {
   Code, Play, PaperPlaneRight, Sparkle, ShieldCheck, Cpu,
   ArrowLeft, Clock, CheckCircle, XCircle, CornersOut,
-  WarningOctagon, Eye
+  WarningOctagon
 } from '@phosphor-icons/react';
 
 export default function DSATestWorkspacePage() {
@@ -20,7 +20,7 @@ export default function DSATestWorkspacePage() {
   const [loading, setLoading] = useState(true);
 
   // Candidate Code State & Execution
-  const [language, setLanguage] = useState<'python' | 'javascript'>('python');
+  const [language, setLanguage] = useState<'python' | 'javascript' | 'java'>('python');
   const [code, setCode] = useState('');
   const [runningCode, setRunningCode] = useState(false);
   const [testResults, setTestResults] = useState<TestCaseResult[]>([]);
@@ -82,7 +82,7 @@ export default function DSATestWorkspacePage() {
 
   // Candidate Anti-Cheating & Tab Exit Listener
   useEffect(() => {
-    if (!sessionId || isAdmin || !session) return;
+    if (!sessionId || !session) return;
     if (session.is_disqualified || session.status === 'completed' || session.status === 'failed') return;
 
     const handleVisibilityChange = async () => {
@@ -106,12 +106,19 @@ export default function DSATestWorkspacePage() {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [sessionId, isAdmin, session?.is_disqualified, session?.status]);
+  }, [sessionId, session?.is_disqualified, session?.status]);
 
-  const handleLanguageChange = (lang: 'python' | 'javascript') => {
+  const handleLanguageChange = (lang: 'python' | 'javascript' | 'java') => {
     setLanguage(lang);
-    if (problem?.starter_code) {
-      setCode(lang === 'python' ? problem.starter_code.python || '' : problem.starter_code.javascript || '');
+    if (lang === 'python') {
+      setCode(problem?.starter_code?.python || '');
+    } else if (lang === 'javascript') {
+      setCode(problem?.starter_code?.javascript || '');
+    } else {
+      setCode(
+        (problem?.starter_code as any)?.java ||
+          'import java.util.*;\n\npublic class Solution {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print output\n    }\n}\n'
+      );
     }
   };
 
@@ -131,10 +138,6 @@ export default function DSATestWorkspacePage() {
   };
 
   const handleSubmitSolution = async () => {
-    if (isAdmin) {
-      navigate(`/analytics/${sessionId}`);
-      return;
-    }
     if (!sessionId || !code.trim()) return;
     setSubmitting(true);
     try {
@@ -162,7 +165,7 @@ export default function DSATestWorkspacePage() {
   }
 
   // Disqualification Card for Candidates Exceeding Attempts
-  if (!isAdmin && session && (session.is_disqualified || session.status === 'failed' || (session.attempt_count && session.attempt_count > (session.max_attempts || 2)))) {
+  if (session && (session.is_disqualified || session.status === 'failed' || (session.attempt_count && session.attempt_count > (session.max_attempts || 2)))) {
     return (
       <div className="max-w-xl mx-auto my-20 p-8 glass rounded-3xl text-center space-y-6 border border-rose-500/40 shadow-2xl">
         <div className="w-20 h-20 rounded-3xl bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto shadow-lg">
@@ -187,23 +190,6 @@ export default function DSATestWorkspacePage() {
 
   return (
     <div className="max-w-[1440px] mx-auto py-4 px-2 space-y-4">
-      {/* Admin Monitoring Banner */}
-      {isAdmin && (
-        <div className="glass rounded-xl p-3 bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-xs text-amber-300">
-          <div className="flex items-center gap-2 font-bold">
-            <Eye size={18} weight="bold" /> Admin Workspace Monitor Mode
-            <span className="font-normal text-amber-200">
-              • Viewing Candidate: <strong>{session?.candidate_name || 'Candidate'}</strong> ({session?.candidate_email})
-            </span>
-          </div>
-          <button
-            onClick={() => navigate(`/analytics/${sessionId}`)}
-            className="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold cursor-pointer transition-all"
-          >
-            Open Evaluation Scorecard
-          </button>
-        </div>
-      )}
 
       {/* Workspace Top Header Bar */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
@@ -227,7 +213,7 @@ export default function DSATestWorkspacePage() {
             </h1>
             <p className="text-xs text-[var(--color-text-muted)] flex items-center gap-2">
               <span>Integrated Code Runner • Session #{sessionId?.substring(0, 8)}</span>
-              {!isAdmin && session?.attempt_count && (
+              {session?.attempt_count && (
                 <span className="text-amber-400 font-bold">
                   (Tab Exits: {(session.attempt_count || 1) - 1} / {(session.max_attempts || 2) - 1})
                 </span>
@@ -237,22 +223,20 @@ export default function DSATestWorkspacePage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center bg-[var(--color-bg-input)] p-1 rounded-xl border border-[var(--color-border)]">
-              <button onClick={() => handleLanguageChange('python')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  language === 'python' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-text-secondary)]'
-                }`}
-              >
-                Python 3
-              </button>
-              <button onClick={() => handleLanguageChange('javascript')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  language === 'javascript' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-text-secondary)]'
-                }`}
-              >
-                JavaScript
-              </button>
-            </div>
+          <select
+            value={language}
+            onChange={(e) => handleLanguageChange(e.target.value as 'python' | 'javascript' | 'java')}
+            className="px-3 py-2 rounded-xl text-xs font-bold outline-none cursor-pointer"
+            style={{
+              background: 'var(--color-bg-input)',
+              color: 'var(--color-text-primary)',
+              border: '1px solid var(--color-border)',
+            }}
+          >
+            <option value="python">Python 3</option>
+            <option value="javascript">JavaScript</option>
+            <option value="java">Java</option>
+          </select>
 
           <button onClick={handleRunCode} disabled={runningCode}
             className="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-emerald-500/30 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all cursor-pointer"
@@ -280,7 +264,7 @@ export default function DSATestWorkspacePage() {
             style={{ background: 'var(--gradient-primary)', color: '#fff' }}
           >
             <PaperPlaneRight size={16} weight="bold" />
-            {isAdmin ? 'View Evaluation Score' : submitting ? 'Evaluating & Saving...' : 'Submit Assessment'}
+            {submitting ? 'Evaluating & Saving...' : 'Submit Assessment'}
           </button>
         </div>
       </motion.div>
@@ -348,7 +332,7 @@ export default function DSATestWorkspacePage() {
               <div className="glass rounded-2xl p-4 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-[var(--color-text-secondary)] flex items-center gap-1 font-mono">
-                    <Code size={14} /> main.{language === 'python' ? 'py' : 'js'}
+                    <Code size={14} /> {language === 'python' ? 'main.py' : language === 'javascript' ? 'main.js' : 'Solution.java'}
                   </span>
                   <span className="text-[11px] text-[var(--color-text-muted)]">Monaco Editor</span>
                 </div>

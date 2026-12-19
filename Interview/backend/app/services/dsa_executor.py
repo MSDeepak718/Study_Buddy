@@ -53,6 +53,8 @@ class DSAExecutor:
             return self._run_python(code, test_input, expected_output, start_time)
         elif language.lower() in ("javascript", "js", "node"):
             return self._run_javascript(code, test_input, expected_output, start_time)
+        elif language.lower() == "java":
+            return self._run_java(code, test_input, expected_output, start_time)
         else:
             return {
                 "input": test_input,
@@ -276,6 +278,76 @@ try {{
             return json.loads(a) == json.loads(e)
         except Exception:
             return False
+
+
+    def _run_java(self, code: str, test_input: str, expected_output: str, start_time: float) -> dict:
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                java_file = os.path.join(tmpdir, "Solution.java")
+                with open(java_file, "w") as f:
+                    f.write(code)
+
+                compile_res = subprocess.run(
+                    ["javac", java_file],
+                    capture_output=True,
+                    text=True,
+                    timeout=10.0,
+                )
+                if compile_res.returncode != 0:
+                    return {
+                        "input": test_input,
+                        "expected_output": expected_output,
+                        "actual_output": "",
+                        "passed": False,
+                        "error": f"Compilation Error: {compile_res.stderr.strip()}",
+                        "execution_time_ms": round((time.time() - start_time) * 1000, 2),
+                    }
+
+                run_res = subprocess.run(
+                    ["java", "-cp", tmpdir, "Solution"],
+                    input=test_input,
+                    capture_output=True,
+                    text=True,
+                    timeout=self.timeout_sec,
+                )
+                elapsed_ms = round((time.time() - start_time) * 1000, 2)
+                if run_res.returncode != 0:
+                    return {
+                        "input": test_input,
+                        "expected_output": expected_output,
+                        "actual_output": run_res.stdout.strip(),
+                        "passed": False,
+                        "error": run_res.stderr.strip() or "Runtime Error",
+                        "execution_time_ms": elapsed_ms,
+                    }
+
+                actual = run_res.stdout.strip()
+                return {
+                    "input": test_input,
+                    "expected_output": expected_output,
+                    "actual_output": actual,
+                    "passed": actual == expected_output.strip(),
+                    "error": None,
+                    "execution_time_ms": elapsed_ms,
+                }
+        except subprocess.TimeoutExpired:
+            return {
+                "input": test_input,
+                "expected_output": expected_output,
+                "actual_output": "",
+                "passed": False,
+                "error": f"Time Limit Exceeded ({self.timeout_sec}s)",
+                "execution_time_ms": round(self.timeout_sec * 1000, 2),
+            }
+        except Exception as e:
+            return {
+                "input": test_input,
+                "expected_output": expected_output,
+                "actual_output": "",
+                "passed": False,
+                "error": str(e),
+                "execution_time_ms": round((time.time() - start_time) * 1000, 2),
+            }
 
 
 dsa_executor = DSAExecutor()

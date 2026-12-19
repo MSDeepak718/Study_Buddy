@@ -3,7 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 import LoginPage from './pages/LoginPage';
-import AdminDashboard from './pages/AdminDashboard';
+import DashboardPage from './pages/DashboardPage';
 import InterviewPage from './pages/InterviewPage';
 import AnalyticsDashboard from './pages/AnalyticsDashboard';
 import SessionsPage from './pages/SessionsPage';
@@ -24,8 +24,8 @@ function App() {
           <Route element={<ProtectedRoute />}>
             {/* Routes wrapped in Layout (with Sidebar) */}
             <Route element={<Layout />}>
-              <Route path="/" element={<AdminDashboard />} />
-              <Route path="/interview" element={<AdminDashboard />} />
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/interview" element={<DashboardPage />} />
               <Route path="/sessions" element={<SessionsPage />} />
               <Route path="/analytics/:sessionId" element={<AnalyticsDashboard />} />
             </Route>

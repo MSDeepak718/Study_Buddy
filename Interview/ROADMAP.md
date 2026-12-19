@@ -36,19 +36,29 @@ Rather than rewriting the existing application, Study Buddy evolves incrementall
 
 ---
 
-## Phased Implementation Roadmap
+## Progress Tracker
 
-| Phase | Work | Priority |
-| :--- | :--- | :--- |
-| **1** | Authentication, RBAC, session ownership, sandbox and hidden-test fixes | **Critical** |
-| **2** | Adaptive interview engine and improved evaluation rubric | **Very High** |
-| **3** | Communication coach and speech analytics | **Very High** |
-| **4** | Resume and project deep-dive intelligence | **Very High** |
-| **5** | Confidence Journey and readiness dashboard | **Very High** |
-| **6** | JD matching and personalised practice plans | **High** |
-| **7** | Peer mock interviews | **Medium** |
-| **8** | College placement dashboard and multi-tenancy | **High (Product Launch)** |
-| **9** | Payments, usage limits, subscriptions, and production deployment | **Launch** |
+### Completed So Far
+- [x] **Core Stack & Infrastructure:** FastAPI backend, React + TypeScript frontend, PostgreSQL (Docker), Gemini, and ChromaDB
+- [x] **Open-Access Authentication:** JWT-based register/login with open access for all users (removed admin/student role restrictions)
+- [x] **UI Redesign (Browser-AI Style):** Light/Dark theme toggle, collapsible polished sidebar, Interview Studio dashboard, and Sessions/Analytics views
+- [x] **Interview Modes:** Standalone (DSA Coding, System Design, 1-on-1 Chat, 1-on-1 Voice) and Full-Flow multi-stage interviews
+- [x] **RAG Document Ingestion:** PDF, DOCX, and TXT upload with ChromaDB vector indexing
+- [x] **Product & Roadmap Docs:** `PRODUCT_OVERVIEW.md` and `ROADMAP.md`
+
+### Remaining / Up Next
+
+| Phase | Work | Priority | Status |
+| :--- | :--- | :--- | :--- |
+| **1** | Session ownership enforcement, isolated code-execution sandbox & hidden-test fixes | **Critical** | `[ ]` |
+| **2** | Adaptive interview engine and improved transparent evaluation rubric | **Very High** | `[ ]` |
+| **3** | Communication coach and speech analytics | **Very High** | `[ ]` |
+| **4** | Resume and project deep-dive intelligence | **Very High** | `[ ]` |
+| **5** | Confidence Journey and readiness dashboard | **Very High** | `[ ]` |
+| **6** | JD matching and personalised practice plans | **High** | `[ ]` |
+| **7** | Peer mock interviews | **Medium** | `[ ]` |
+| **8** | College placement dashboard and multi-tenancy | **High (Product Launch)** | `[ ]` |
+| **9** | Payments, usage limits, subscriptions, and production deployment | **Launch** | `[ ]` |
 
 ---
 

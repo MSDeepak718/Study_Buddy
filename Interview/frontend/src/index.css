@@ -4,35 +4,65 @@
    AI Interview Platform - Design System
    =================================== */
 
-@theme {
-  /* Color Palette - Futuristic Dark Theme */
-  --color-primary: #86C232;
-  --color-primary-light: #98d044;
-  --color-primary-dark: #61892F;
-  --color-secondary: #61892F;
-  --color-accent: #86C232;
-  --color-accent-light: #98d044;
-  --color-success: #86C232;
-  --color-warning: #98d044;
-  --color-danger: #61892F;
+/* ── Semantic colours (Browser-AI Light default + Dark mode) ── */
+:root {
+  color-scheme: light;
+  --color-primary: #5b45e0;
+  --color-primary-light: #7c5cff;
+  --color-primary-dark: #4c38c7;
+  --color-secondary: #1d4ed8;
+  --color-accent: #5b45e0;
+  --color-accent-light: #7c5cff;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
 
-  --color-bg-primary: #222629;
-  --color-bg-secondary: #222629;
-  --color-bg-card: #222629;
-  --color-bg-elevated: #474B4F;
-  --color-bg-input: #474B4F;
-  --color-bg-hover: #6B6E70;
+  --color-bg-primary: #fafafa;
+  --color-bg-secondary: #f4f4f5;
+  --color-bg-card: #ffffff;
+  --color-bg-elevated: #f4f4f5;
+  --color-bg-input: #f4f4f5;
+  --color-bg-hover: #e4e4e7;
 
-  --color-text-primary: #f0f0ff;
-  --color-text-secondary: #a8aaacff;
-  --color-text-muted: #6B6E70;
-  --color-border: #474B4F;
-  --color-border-light: #6B6E70;
+  --color-text-primary: #18181b;
+  --color-text-secondary: #52525b;
+  --color-text-muted: #6b7280;
+  --color-border: #e4e4e7;
+  --color-border-light: #d4d4d8;
 
-  /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #86C232 0%, #61892F 100%);
-  --gradient-card: linear-gradient(145deg, #222629 0%, #474B4F 100%);
-  --gradient-glow: linear-gradient(135deg, rgba(134, 194, 50, 0.15), rgba(97, 137, 47, 0.1), rgba(134, 194, 50, 0.05));
+  --gradient-primary: linear-gradient(135deg, #5b45e0 0%, #4c38c7 100%);
+  --gradient-card: linear-gradient(145deg, #ffffff 0%, #f4f4f5 100%);
+  --gradient-glow: linear-gradient(135deg, rgba(91, 69, 224, 0.12), rgba(76, 56, 199, 0.06));
+}
+
+.dark {
+  color-scheme: dark;
+  --color-primary: #7c5cff;
+  --color-primary-light: #9d86ff;
+  --color-primary-dark: #5b45e0;
+  --color-secondary: #5b82f5;
+  --color-accent: #7c5cff;
+  --color-accent-light: #9d86ff;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+
+  --color-bg-primary: #0a0a0b;
+  --color-bg-secondary: #141416;
+  --color-bg-card: #141416;
+  --color-bg-elevated: #1c1c20;
+  --color-bg-input: #1c1c20;
+  --color-bg-hover: #27272c;
+
+  --color-text-primary: #ededed;
+  --color-text-secondary: #a1a1a8;
+  --color-text-muted: #71717a;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-light: rgba(255, 255, 255, 0.14);
+
+  --gradient-primary: linear-gradient(135deg, #7c5cff 0%, #5b45e0 100%);
+  --gradient-card: linear-gradient(145deg, #141416 0%, #1c1c20 100%);
+  --gradient-glow: linear-gradient(135deg, rgba(124, 92, 255, 0.15), rgba(91, 69, 224, 0.08), rgba(124, 92, 255, 0.04));
 }
 
 /* Base Styles */
@@ -81,9 +111,8 @@ body::before {
   right: 0;
   bottom: 0;
   background:
-    radial-gradient(ellipse at 20% 50%, rgba(134, 194, 50, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(97, 137, 47, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 80%, rgba(134, 194, 50, 0.04) 0%, transparent 50%);
+    radial-gradient(ellipse at 20% 20%, rgba(124, 92, 255, 0.07) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(91, 69, 224, 0.05) 0%, transparent 50%);
   pointer-events: none;
   z-index: 0;
 }
@@ -96,25 +125,35 @@ body::before {
 
 /* Glassmorphism utility */
 .glass {
-  background: rgba(34, 38, 41, 0.7);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--color-border);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.dark .glass {
+  background: rgba(20, 20, 22, 0.85);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
 }
 
 .glass-light {
-  background: rgba(71, 75, 79, 0.5);
+  background: rgba(244, 244, 245, 0.75);
   backdrop-filter: blur(12px);
   border: 1px solid var(--color-border);
 }
 
+.dark .glass-light {
+  background: rgba(28, 28, 32, 0.7);
+}
+
 /* Glow effects */
 .glow-primary {
-  box-shadow: 0 0 20px rgba(134, 194, 50, 0.3), 0 0 60px rgba(134, 194, 50, 0.1);
+  box-shadow: 0 0 20px rgba(124, 92, 255, 0.25), 0 0 60px rgba(124, 92, 255, 0.08);
 }
 
 .glow-accent {
-  box-shadow: 0 0 20px rgba(97, 137, 47, 0.3), 0 0 60px rgba(97, 137, 47, 0.1);
+  box-shadow: 0 0 20px rgba(91, 130, 245, 0.25), 0 0 60px rgba(91, 130, 245, 0.08);
 }
 
 .glow-success {

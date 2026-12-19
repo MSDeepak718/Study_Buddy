@@ -9,7 +9,8 @@ import { ChartBar, GraduationCap, Lightning, ClipboardText, ArrowRight, UserChec
 
 export default function SessionsPage() {
   const navigate = useNavigate();
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
+  const isAdmin = false;
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
   const [loading, setLoading] = useState(true);
 

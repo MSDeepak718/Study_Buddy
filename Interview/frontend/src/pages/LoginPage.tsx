@@ -173,7 +173,7 @@ export default function LoginPage() {
             style={{
               background: 'var(--gradient-primary)',
               color: '#fff',
-              boxShadow: '0 4px 20px rgba(129, 255, 107, 0.41)',
+
             }}
           >
             {loading ? 'Authenticating...' : isRegister ? 'Create Account' : 'Sign In'}

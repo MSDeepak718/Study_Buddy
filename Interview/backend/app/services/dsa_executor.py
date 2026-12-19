@@ -92,7 +92,7 @@ def __run_test():
             if inp_str.startswith("(") and inp_str.endswith(")"):
                 args = ast.literal_eval(inp_str)
             else:
-                args = ast.literal_eval(f"({inp_str},)")
+                args = ast.literal_eval(f"({{inp_str}},)")
         except Exception:
             args = (inp_str,)
 

@@ -4,10 +4,10 @@ import { motion } from 'framer-motion';
 import { getSession, runDSACode, submitDSASolution, incrementAttempt } from '../services/api';
 import type { SessionInfo, DSAProblem, TestCaseResult, EvaluationResult } from '../types';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { useAuth } from '../context/AuthContext';
+import Editor from '@monaco-editor/react';
 import {
   Code, Play, PaperPlaneRight, Sparkle, ShieldCheck, Cpu,
-  ArrowLeft, Clock, CheckCircle, XCircle, TerminalWindow, Globe, CornersOut,
+  ArrowLeft, Clock, CheckCircle, XCircle, CornersOut,
   WarningOctagon, Eye
 } from '@phosphor-icons/react';
 
@@ -19,9 +19,6 @@ export default function DSATestWorkspacePage() {
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [problem, setProblem] = useState<DSAProblem | null>(null);
   const [loading, setLoading] = useState(true);
-
-  // Active Compiler Tab: 'onlinecompiler' (onlinecompiler.io widget) | 'custom_editor'
-  const [activeCompiler, setActiveCompiler] = useState<'onlinecompiler' | 'custom_editor'>('onlinecompiler');
 
   // Candidate Code State & Execution
   const [language, setLanguage] = useState<'python' | 'javascript'>('python');
@@ -37,28 +34,6 @@ export default function DSATestWorkspacePage() {
     timeComplexity: string;
     spaceComplexity: string;
   } | null>(null);
-
-  // Load onlinecompiler.io widget script dynamically
-  useEffect(() => {
-    if (activeCompiler !== 'onlinecompiler') return;
-
-    const scriptId = 'online-compiler-widget-script';
-    const existingScript = document.getElementById(scriptId);
-    if (existingScript) {
-      existingScript.remove();
-    }
-
-    const script = document.createElement('script');
-    script.id = scriptId;
-    script.src = 'https://onlinecompiler.io/widget.js';
-    script.async = true;
-    document.body.appendChild(script);
-
-    return () => {
-      const s = document.getElementById(scriptId);
-      if (s) s.remove();
-    };
-  }, [activeCompiler]);
 
   const [selectedProblemIndex, setSelectedProblemIndex] = useState(0);
 
@@ -252,7 +227,7 @@ export default function DSATestWorkspacePage() {
               </span>
             </h1>
             <p className="text-xs text-[var(--color-text-muted)] flex items-center gap-2">
-              <span>OnlineCompiler.io Embedded Workspace • Session #{sessionId?.substring(0, 8)}</span>
+              <span>Integrated Code Runner • Session #{sessionId?.substring(0, 8)}</span>
               {!isAdmin && session?.attempt_count && (
                 <span className="text-amber-400 font-bold">
                   (Tab Exits: {(session.attempt_count || 1) - 1} / {(session.max_attempts || 2) - 1})
@@ -263,26 +238,7 @@ export default function DSATestWorkspacePage() {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Workspace Tab Controls */}
-          <div className="flex items-center bg-[var(--color-bg-input)] p-1 rounded-xl border border-[var(--color-border)] text-xs font-bold">
-            <button onClick={() => setActiveCompiler('onlinecompiler')}
-              className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
-                activeCompiler === 'onlinecompiler' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-text-secondary)]'
-              }`}
-            >
-              <Globe size={16} /> OnlineCompiler.io Widget
-            </button>
-            <button onClick={() => setActiveCompiler('custom_editor')}
-              className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
-                activeCompiler === 'custom_editor' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-text-secondary)]'
-              }`}
-            >
-              <TerminalWindow size={16} /> Test Case Runner & Editor
-            </button>
-          </div>
-
-          {activeCompiler === 'custom_editor' && (
-            <div className="flex items-center bg-[var(--color-bg-input)] p-1 rounded-xl border border-[var(--color-border)]">
+          <div className="flex items-center bg-[var(--color-bg-input)] p-1 rounded-xl border border-[var(--color-border)]">
               <button onClick={() => handleLanguageChange('python')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   language === 'python' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-text-secondary)]'
@@ -298,16 +254,13 @@ export default function DSATestWorkspacePage() {
                 JavaScript
               </button>
             </div>
-          )}
 
-          {activeCompiler === 'custom_editor' && (
-            <button onClick={handleRunCode} disabled={runningCode}
-              className="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-emerald-500/30 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all cursor-pointer"
-            >
-              <Play size={16} weight="fill" />
-              {runningCode ? 'Running...' : 'Run Test Cases'}
-            </button>
-          )}
+          <button onClick={handleRunCode} disabled={runningCode}
+            className="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-emerald-500/30 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all cursor-pointer"
+          >
+            <Play size={16} weight="fill" />
+            {runningCode ? 'Running...' : 'Run Test Cases'}
+          </button>
 
           <button
             onClick={() => {
@@ -390,48 +343,33 @@ export default function DSATestWorkspacePage() {
           </div>
         </div>
 
-        {/* Right Column: OnlineCompiler Widget OR Custom Editor */}
+        {/* Right Column: Monaco Editor & Test Runner */}
         <div className="lg:col-span-7 flex flex-col space-y-4">
-          {activeCompiler === 'onlinecompiler' ? (
-            <div className="glass rounded-2xl p-4 flex-1 flex flex-col min-h-[680px]">
-              <div className="flex items-center justify-between mb-3 px-2">
-                <span className="text-xs font-bold text-[var(--color-text-secondary)] flex items-center gap-1.5 font-mono">
-                  <Globe size={16} /> OnlineCompiler.io Embedded IDE
-                </span>
-                <span className="text-[11px] text-[var(--color-text-muted)]">All Languages Supported</span>
-              </div>
-
-              {/* OnlineCompiler.io Embedded Widget Container */}
-              <div className="flex-1 w-full rounded-xl p-2 bg-[#0d1117] border border-[var(--color-border)] overflow-hidden min-h-[600px]">
-                <div
-                  className="runcode"
-                  data-key={import.meta.env.VITE_ONLINE_COMPILER_WIDGET_KEY || ''}
-                  style={{ width: '100%', height: '100%', minHeight: '580px' }}
-                />
-              </div>
-            </div>
-          ) : (
-            <>
-              {/* Custom Code Editor */}
+              {/* Monaco Code Editor */}
               <div className="glass rounded-2xl p-4 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-[var(--color-text-secondary)] flex items-center gap-1 font-mono">
                     <Code size={14} /> main.{language === 'python' ? 'py' : 'js'}
                   </span>
-                  <span className="text-[11px] text-[var(--color-text-muted)]">Auto-saved</span>
+                  <span className="text-[11px] text-[var(--color-text-muted)]">Monaco Editor</span>
                 </div>
-                
-                <textarea
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  spellCheck={false}
-                  className="w-full flex-1 min-h-[380px] p-4 rounded-xl font-mono text-sm leading-relaxed outline-none resize-none"
-                  style={{
-                    background: '#0d1117',
-                    color: '#e6edf3',
-                    border: '1px solid var(--color-border)',
-                  }}
-                />
+
+                <div className="rounded-xl overflow-hidden border border-[var(--color-border)]">
+                  <Editor
+                    height="400px"
+                    language={language}
+                    theme={document.documentElement.classList.contains('dark') ? 'vs-dark' : 'light'}
+                    value={code}
+                    onChange={(val) => setCode(val || '')}
+                    options={{
+                      minimap: { enabled: false },
+                      fontSize: 13,
+                      scrollBeyondLastLine: false,
+                      automaticLayout: true,
+                      padding: { top: 12 },
+                    }}
+                  />
+                </div>
               </div>
 
               {/* Execution & Test Results Drawer */}
@@ -476,8 +414,6 @@ export default function DSATestWorkspacePage() {
                   </div>
                 )}
               </div>
-            </>
-          )}
 
           {submissionFeedback && (
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}

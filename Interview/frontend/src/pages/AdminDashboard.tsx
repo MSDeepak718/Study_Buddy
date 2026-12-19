@@ -153,9 +153,9 @@ export default function AdminDashboard() {
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold mb-2" style={{ background: 'var(--gradient-primary)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-            Admin Control Center
+            Interview Studio
           </h1>
-          <p style={{ color: 'var(--color-text-muted)' }}>Configure Standalone (DSA, System Design, 1-on-1) or Full-Flow multi-stage tests and share candidate invite links</p>
+          <p style={{ color: 'var(--color-text-muted)' }}>Configure Standalone (DSA, System Design, 1-on-1) or Full-Flow multi-stage practice interviews</p>
         </div>
       </motion.div>
 

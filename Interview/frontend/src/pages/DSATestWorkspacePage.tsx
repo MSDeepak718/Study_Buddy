@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { getSession, runDSACode, submitDSASolution, incrementAttempt } from '../services/api';
 import type { SessionInfo, DSAProblem, TestCaseResult, EvaluationResult } from '../types';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { useAuth } from '../context/AuthContext';
 import {
   Code, Play, PaperPlaneRight, Sparkle, ShieldCheck, Cpu,
   ArrowLeft, Clock, CheckCircle, XCircle, TerminalWindow, Globe, CornersOut,
@@ -14,7 +13,7 @@ import {
 export default function DSATestWorkspacePage() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
-  const { isAdmin } = useAuth();
+  const isAdmin = false;
 
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [problem, setProblem] = useState<DSAProblem | null>(null);

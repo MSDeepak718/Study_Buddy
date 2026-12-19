@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { getConfigByInvite, startInterviewByInvite } from '../services/api';
 import type { InterviewConfig } from '../types';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { Clock, Code, ArrowRight, ShieldCheck, CheckCircle, UserCheck, LockKey } from '@phosphor-icons/react';
+import { Clock, Code, ArrowRight, ShieldCheck, CheckCircle, UserCheck } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext';
 
 export default function TestInvitePage() {
@@ -15,7 +15,7 @@ export default function TestInvitePage() {
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   useEffect(() => {
     if (!inviteCode) return;

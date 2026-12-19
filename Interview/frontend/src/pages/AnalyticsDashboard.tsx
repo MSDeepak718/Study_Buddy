@@ -6,7 +6,6 @@ import { getDashboard } from '../services/api';
 import type { DashboardData } from '../types';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ScoreCard from '../components/ScoreCard';
-import { useAuth } from '../context/AuthContext';
 import { ArrowLeft } from '@phosphor-icons/react';
 
 export default function AnalyticsDashboard() {
